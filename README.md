@@ -1,6 +1,6 @@
 # Cricket player ratings
 
-[![Build and tests](https://github.com/Naveenmengani/cricket/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Naveenmengani/cricket/actions/workflows/checks.yml)
+[![Build and tests](https://github.com/Naveenmengani/cricket-player-ratings/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Naveenmengani/cricket-player-ratings/actions/workflows/checks.yml)
 
 Parse match records and compare how two player roles calculate a rating.
 The console reads a player ID, name, match count, one score per match, playing zone, role and two performance counts.
@@ -47,4 +47,4 @@ Malformed records return to the menu. Choose **3** to exit.
 
 ## Verified builds
 
-GitHub Actions compiles the application and runs the [checks](test/Checks.java). Run the extracted JAR with `java -jar cricket.jar` on Java 21. Open the [latest successful main run](https://github.com/Naveenmengani/cricket/actions/workflows/checks.yml?query=branch%3Amain+is%3Asuccess) while signed in to GitHub. Build downloads expire after seven days.
+GitHub Actions compiles the application and runs the [checks](test/Checks.java). Run the extracted JAR with `java -jar cricket.jar` on Java 21. Open the [latest successful main run](https://github.com/Naveenmengani/cricket-player-ratings/actions/workflows/checks.yml?query=branch%3Amain+is%3Asuccess) while signed in to GitHub. Build downloads expire after seven days.
