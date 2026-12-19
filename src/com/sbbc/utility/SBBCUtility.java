@@ -1,55 +1,51 @@
 package com.sbbc.utility;
-import com.sbbc.model.Batman;
+
+import com.sbbc.model.Batsman;
 import com.sbbc.model.Bowler;
 import com.sbbc.model.Player;
+import java.util.Locale;
 import java.util.regex.Pattern;
-public class SBBCUtility {
 
-    public static boolean validatePlayerId(String playerId)
-    {
-        return Pattern.matches("[A-Z]{4}[0-9]{4}[A-Z]", playerId);
+public final class SBBCUtility {
+    private static final Pattern ID = Pattern.compile("[A-Z]{4}[0-9]{4}[A-Z]");
+
+    private SBBCUtility() {}
+
+    public static boolean validatePlayerId(String id) {
+        return id != null && ID.matcher(id).matches();
     }
 
-    public static Player parsePlayerDetails(String playerDetails) {
-        Player player=null;
-        String[] parts = playerDetails.split(":");
-        int index=0;
-        String playerId = parts[index++];
-        if(!validatePlayerId(playerId))
-        {
-            return null;
+    private static int count(String number) {
+        int n = Integer.parseInt(number);
+        if (n < 0) throw new IllegalArgumentException("Counts cannot be negative.");
+        return n;
+    }
+
+    public static Player parsePlayerDetails(String line) {
+        if (line == null) throw new IllegalArgumentException("Missing record.");
+        String[] fields = line.split(":", -1);
+        for (int i = 0; i < fields.length; i++) {
+            fields[i] = fields[i].strip();
+            if (fields[i].isBlank()) throw new IllegalArgumentException("Empty field.");
         }
-
-        String playerName = parts[index++];
-        int matchesPlayed = Integer.parseInt(parts[index++]);
-
-        // Runs scored in each match (from index 3 until before playingZone)
-        String[] runs = new String[matchesPlayed];
-        for (int i = 0; i < matchesPlayed; i++) {
-            runs[i] = parts[3 + i];
+        if (fields.length < 7 || !validatePlayerId(fields[0])) {
+            throw new IllegalArgumentException("Check the player ID and record length.");
         }
-        int totalRuns = Player.calculateTotalRuns(runs);
-
-        String playingZone = parts[index++ + matchesPlayed];
-        String type= parts[index++ + matchesPlayed];
-        if(type.equalsIgnoreCase("batsman")){
-            int hundreds = Integer.parseInt(parts[index++ + matchesPlayed]);
-            int fifties = Integer.parseInt(parts[index++ + matchesPlayed]);
-            Batman bat=new Batman(playerId,playerName,matchesPlayed,totalRuns,playingZone,hundreds,fifties);
-            bat.findStarRating();
-            return bat;
-        } else if (type.equalsIgnoreCase("bowler")) {
-            int noOfMaiden = Integer.parseInt(parts[index++ + matchesPlayed]);
-            int noOfHattrick = Integer.parseInt(parts[index++ + matchesPlayed]);
-            Bowler ball=new Bowler(playerId,playerName,matchesPlayed,totalRuns,playingZone,noOfMaiden,noOfHattrick);
-            ball.findStarRating();
-            return ball;
+        int matches = count(fields[2]);
+        if (matches != fields.length - 7) {
+            throw new IllegalArgumentException("Enter one score per match.");
         }
-        // Player type and other stats are ignored for now (not required in profile)
-
-
-        return null;
+        int runs = 0;
+        int i = 3;
+        for (int m = 0; m < matches; m++) runs = Math.addExact(runs, count(fields[i++]));
+        String zone = fields[i++];
+        String role = fields[i++].toLowerCase(Locale.ROOT);
+        int first = count(fields[i++]);
+        int second = count(fields[i]);
+        return switch (role) {
+            case "batsman" -> new Batsman(fields[0], fields[1], matches, runs, zone, first, second);
+            case "bowler" -> new Bowler(fields[0], fields[1], matches, runs, zone, first, second);
+            default -> throw new IllegalArgumentException("Choose Batsman or Bowler.");
+        };
     }
 }
-
-
