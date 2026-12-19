@@ -37,13 +37,26 @@ public final class SBBCUtility {
         }
         int runs = 0;
         int i = 3;
-        for (int m = 0; m < matches; m++) runs = Math.addExact(runs, count(fields[i++]));
+        int hundreds = 0;
+        int fifties = 0;
+        for (int m = 0; m < matches; m++) {
+            int score = count(fields[i++]);
+            runs = Math.addExact(runs, score);
+            if (score >= 100) hundreds++;
+            else if (score >= 50) fifties++;
+        }
         String zone = fields[i++];
         String role = fields[i++].toLowerCase(Locale.ROOT);
         int first = count(fields[i++]);
         int second = count(fields[i]);
         return switch (role) {
-            case "batsman" -> new Batsman(fields[0], fields[1], matches, runs, zone, first, second);
+            case "batsman" -> {
+                if (first != hundreds || second != fifties) {
+                    throw new IllegalArgumentException("Scores imply " + hundreds
+                            + " hundreds and " + fifties + " fifties. Check the last two fields.");
+                }
+                yield new Batsman(fields[0], fields[1], matches, runs, zone, hundreds, fifties);
+            }
             case "bowler" -> new Bowler(fields[0], fields[1], matches, runs, zone, first, second);
             default -> throw new IllegalArgumentException("Choose Batsman or Bowler.");
         };

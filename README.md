@@ -41,6 +41,8 @@ Sam scored **151 runs** across two matches, with one hundred and one fifty. The 
 
 The exercise rating equals points multiplied by matches and divided by 100.
 IDs must contain four capital letters, four digits and one final capital letter.
+Each score of 50–99 counts as one fifty. A score of 100 or more counts as one hundred, even if the player scored 200. The parser checks both batting counts against the individual scores before calculating the rating.
+
 Malformed records return to the menu. Choose **3** to exit.
 
 ## Verified builds
